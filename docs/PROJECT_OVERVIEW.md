@@ -11,3 +11,6 @@ Não confundir este motor com a interface, o CRM ou o gateway WhatsApp. Não cop
 
 ---
 Inventário documental de 08/12/2026. Nome sugerido e prioridades não são decisões executadas; evidências de código não substituem testes de produção.
+
+## Candidata de integração e divergência
+feat/alvo-hub-connection contém a ancestralidade da branch de gateway Evolution (131 commits adicionais, 0 atrás), mas diverge de feat/bot-studio-d3-private-api (18 à frente, 1 atrás). Preservar e revisar o commit exclusivo antes de consolidar. PRs #21 (API privada) e #24 (Hub) estão em rascunho. 21 PRs anteriores estavam abertos, 20 em rascunho. Priorizar segurança, webhook, envio incerto e handoff; testar Studio e Hub depois; manter Instagram e botões experimentais fora do primeiro piloto. Não fechar PRs ou apagar branches antes de comprovar equivalência.
