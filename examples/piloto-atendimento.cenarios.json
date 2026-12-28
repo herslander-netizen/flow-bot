@@ -7,7 +7,7 @@
           "say": "oi",
           "expect": { "contains": ["Solicitar orçamento"], "status": "waiting_input" }
         },
-        { "say": "1", "expect": { "contains": ["qual serviço"], "status": "waiting_input" } },
+        { "say": "1", "expect": { "contains": ["Qual serviço"], "status": "waiting_input" } },
         {
           "say": "Identidade visual",
           "expect": {
