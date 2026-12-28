@@ -1,0 +1,92 @@
+{
+  "scenarios": [
+    {
+      "name": "Qualificação de orçamento até a transferência",
+      "steps": [
+        {
+          "say": "oi",
+          "expect": { "contains": ["Solicitar orçamento"], "status": "waiting_input" }
+        },
+        { "say": "1", "expect": { "contains": ["Qual serviço"], "status": "waiting_input" } },
+        {
+          "say": "Identidade visual",
+          "expect": {
+            "contains": ["Qual o prazo"],
+            "variables": { "session.interesse": "Identidade visual" }
+          }
+        },
+        {
+          "say": "Em duas semanas",
+          "expect": {
+            "handoff": true,
+            "status": "handed_off",
+            "contains": ["confirmar valores"],
+            "variables": { "session.prazo": "Em duas semanas" }
+          }
+        },
+        {
+          "say": "Olá de novo",
+          "expect": { "replies": [], "status": "handed_off", "handoff": false }
+        }
+      ]
+    },
+    {
+      "name": "Pedido direto de humano",
+      "steps": [{ "say": "HUMANO", "expect": { "handoff": true, "status": "handed_off" } }]
+    },
+    {
+      "name": "Transferência pelo menu",
+      "steps": [
+        { "say": "oi" },
+        { "say": "3", "expect": { "handoff": true, "status": "handed_off" } }
+      ]
+    },
+    {
+      "name": "Serviços sem inventar preços",
+      "steps": [
+        { "say": "oi" },
+        { "say": "2", "expect": { "contains": ["apresentar os serviços"], "handoff": true } }
+      ]
+    },
+    {
+      "name": "Opção desconhecida encaminha para a equipe",
+      "steps": [
+        { "say": "oi" },
+        { "say": "outra coisa", "expect": { "handoff": true, "status": "handed_off" } }
+      ]
+    },
+    {
+      "name": "Solicitação humana durante a coleta de interesse",
+      "steps": [
+        { "say": "oi" },
+        { "say": "1" },
+        { "say": "Atendente", "expect": { "handoff": true, "status": "handed_off" } }
+      ]
+    },
+    {
+      "name": "Solicitação humana durante a coleta de prazo",
+      "steps": [
+        { "say": "oi" },
+        { "say": "1" },
+        { "say": "Site" },
+        { "say": "HUMANO", "expect": { "handoff": true, "status": "handed_off" } }
+      ]
+    },
+    {
+      "name": "Entrada vazia encaminha para a equipe",
+      "steps": [
+        { "say": "oi" },
+        { "say": "1" },
+        { "say": " ", "expect": { "handoff": true, "status": "handed_off" } }
+      ]
+    },
+    {
+      "name": "Expiração sem mensagem automática de cobrança",
+      "steps": [
+        { "say": "oi" },
+        { "say": "1" },
+        { "wait": 1800, "expect": { "replies": [], "status": "completed" } }
+      ]
+    }
+  ]
+}

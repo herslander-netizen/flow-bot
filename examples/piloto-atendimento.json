@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "flow-bot/v0",
+  "flow": {
+    "id": "piloto-atendimento",
+    "name": "Piloto de atendimento comercial",
+    "timezone": "America/Sao_Paulo",
+    "status": "draft",
+    "entryNodeId": "inicio"
+  },
+  "limits": { "maxStepsPerEvent": 50 },
+  "variables": [
+    { "name": "session.escolha", "type": "string" },
+    { "name": "session.interesse", "type": "string" },
+    { "name": "session.prazo", "type": "string" }
+  ],
+  "nodes": [
+    { "id": "inicio", "type": "trigger.message_received", "config": {} },
+    {
+      "id": "humano-inicial",
+      "type": "logic.match",
+      "config": {
+        "match": { "mode": "exact", "values": ["humano", "atendente", "falar com alguém"] }
+      }
+    },
+    {
+      "id": "menu",
+      "type": "message.quick_replies",
+      "config": {
+        "prompt": "Olá! Sou o assistente de atendimento. Como posso ajudar?",
+        "options": [
+          { "value": "1", "label": "Solicitar orçamento" },
+          { "value": "2", "label": "Conhecer os serviços" },
+          { "value": "3", "label": "Falar com a equipe" }
+        ]
+      }
+    },
+    {
+      "id": "esperar-menu",
+      "type": "state.wait_for_reply",
+      "config": { "timeoutSeconds": 1800, "maxAttempts": 1, "saveAs": "session.escolha" }
+    },
+    {
+      "id": "rota",
+      "type": "logic.switch",
+      "config": { "variable": "session.escolha", "cases": ["1", "2", "3"] }
+    },
+    {
+      "id": "servicos",
+      "type": "message.text",
+      "config": { "text": "A equipe pode apresentar os serviços e esclarecer suas dúvidas." }
+    },
+    {
+      "id": "perguntar-interesse",
+      "type": "message.text",
+      "config": { "text": "Qual serviço você procura? Digite HUMANO para falar com a equipe." }
+    },
+    {
+      "id": "esperar-interesse",
+      "type": "state.wait_for_reply",
+      "config": { "timeoutSeconds": 1800, "maxAttempts": 1 }
+    },
+    {
+      "id": "humano-interesse",
+      "type": "logic.match",
+      "config": {
+        "match": { "mode": "exact", "values": ["humano", "atendente", "falar com alguém"] }
+      }
+    },
+    {
+      "id": "capturar-interesse",
+      "type": "data.capture",
+      "config": { "variable": "session.interesse", "kind": "text", "maxLength": 250 }
+    },
+    {
+      "id": "perguntar-prazo",
+      "type": "message.text",
+      "config": { "text": "Qual o prazo desejado? Digite HUMANO para falar com a equipe." }
+    },
+    {
+      "id": "esperar-prazo",
+      "type": "state.wait_for_reply",
+      "config": { "timeoutSeconds": 1800, "maxAttempts": 1 }
+    },
+    {
+      "id": "humano-prazo",
+      "type": "logic.match",
+      "config": {
+        "match": { "mode": "exact", "values": ["humano", "atendente", "falar com alguém"] }
+      }
+    },
+    {
+      "id": "capturar-prazo",
+      "type": "data.capture",
+      "config": { "variable": "session.prazo", "kind": "text", "maxLength": 120 }
+    },
+    {
+      "id": "confirmar-orcamento",
+      "type": "message.text",
+      "config": {
+        "text": "Obrigado! A equipe vai conferir as informações e confirmar valores e disponibilidade."
+      }
+    },
+    {
+      "id": "encaminhar",
+      "type": "message.text",
+      "config": { "text": "Vou encaminhar seu atendimento para a equipe." }
+    },
+    { "id": "humano", "type": "action.handoff", "config": { "note": "Atendimento comercial" } },
+    { "id": "fim", "type": "action.end", "config": {} }
+  ],
+  "edges": [
+    { "id": "e1", "from": "inicio", "to": "humano-inicial", "port": "next" },
+    { "id": "e2", "from": "humano-inicial", "to": "encaminhar", "port": "matched" },
+    { "id": "e3", "from": "humano-inicial", "to": "menu", "port": "no_match" },
+    { "id": "e4", "from": "menu", "to": "esperar-menu", "port": "next" },
+    { "id": "e5", "from": "esperar-menu", "to": "rota", "port": "reply" },
+    { "id": "e6", "from": "esperar-menu", "to": "fim", "port": "timeout" },
+    { "id": "e7", "from": "rota", "to": "perguntar-interesse", "port": "case:1" },
+    { "id": "e8", "from": "rota", "to": "servicos", "port": "case:2" },
+    { "id": "e9", "from": "rota", "to": "encaminhar", "port": "case:3" },
+    { "id": "e10", "from": "rota", "to": "encaminhar", "port": "default" },
+    { "id": "e11", "from": "servicos", "to": "humano", "port": "next" },
+    { "id": "e12", "from": "perguntar-interesse", "to": "esperar-interesse", "port": "next" },
+    { "id": "e13", "from": "esperar-interesse", "to": "humano-interesse", "port": "reply" },
+    { "id": "e14", "from": "esperar-interesse", "to": "fim", "port": "timeout" },
+    { "id": "e15", "from": "humano-interesse", "to": "encaminhar", "port": "matched" },
+    { "id": "e16", "from": "humano-interesse", "to": "capturar-interesse", "port": "no_match" },
+    { "id": "e17", "from": "capturar-interesse", "to": "perguntar-prazo", "port": "valid" },
+    { "id": "e18", "from": "capturar-interesse", "to": "encaminhar", "port": "invalid" },
+    { "id": "e19", "from": "perguntar-prazo", "to": "esperar-prazo", "port": "next" },
+    { "id": "e20", "from": "esperar-prazo", "to": "humano-prazo", "port": "reply" },
+    { "id": "e21", "from": "esperar-prazo", "to": "fim", "port": "timeout" },
+    { "id": "e22", "from": "humano-prazo", "to": "encaminhar", "port": "matched" },
+    { "id": "e23", "from": "humano-prazo", "to": "capturar-prazo", "port": "no_match" },
+    { "id": "e24", "from": "capturar-prazo", "to": "confirmar-orcamento", "port": "valid" },
+    { "id": "e25", "from": "capturar-prazo", "to": "encaminhar", "port": "invalid" },
+    { "id": "e26", "from": "confirmar-orcamento", "to": "humano", "port": "next" },
+    { "id": "e27", "from": "encaminhar", "to": "humano", "port": "next" }
+  ]
+}
